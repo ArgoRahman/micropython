@@ -221,9 +221,13 @@ def do_filesystem_recursive_cp(state, src, dest, multiple, check_hash):
     #   dirs = [['a'], ['a', 'b']]
     #   files = [(['x.py'], '/tmp/foo/x.py'), (['a', 'b', 'c.py'], '/tmp/foo/a/b/c.py')]
 
+    src_is_dir = False
+
     def _list_recursive(base, src_path, dest_path, src_join_fun, src_isdir_fun, src_listdir_fun):
+        nonlocal src_is_dir
         src_path_joined = src_join_fun(base, *src_path)
         if src_isdir_fun(src_path_joined):
+            src_is_dir = True
             if dest_path:
                 dirs.append(dest_path)
             for entry in src_listdir_fun(src_path_joined):
@@ -266,8 +270,8 @@ def do_filesystem_recursive_cp(state, src, dest, multiple, check_hash):
             src_listdir_fun=os.listdir,
         )
 
-    # If no directories were encountered then we must have just had a file.
-    if not dirs:
+    # If the source was not a directory then we must have just had a file.
+    if not src_is_dir:
         return do_filesystem_cp(state, src, dest, multiple, check_hash)
 
     def _mkdir(a, *b):

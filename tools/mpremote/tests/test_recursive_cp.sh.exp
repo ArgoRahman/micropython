@@ -51,6 +51,10 @@ ${TMP}/c4/a/b/y.py
 ${TMP}/c4/a/x.py
 ${TMP}/y.py
 -----
+${TMP}/empty_dst
+${TMP}/flat_dst
+${TMP}/flat_dst/f.py
+-----
 -----
 -----
 -----
@@ -96,3 +100,7 @@ ${TMP}/c4/a/b
 ${TMP}/c4/a/b/y.py
 ${TMP}/c4/a/x.py
 ${TMP}/y.py
+-----
+${TMP}/empty_dst
+${TMP}/flat_dst
+${TMP}/flat_dst/f.py

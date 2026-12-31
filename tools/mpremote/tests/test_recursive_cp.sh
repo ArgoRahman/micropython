@@ -32,8 +32,17 @@ cp -r $TMP/a/ $TMP/c4/
 echo -----
 find $TMP | sort
 
+# Recursive copy of flat (no subdirectories) and empty directories to a
+# destination that doesn't exist.
 echo -----
-rm -rf $TMP/b{1,2,3,4} $TMP/c{1,2,3,4}
+mkdir $TMP/flat $TMP/empty
+touch $TMP/flat/f.py
+cp -r $TMP/flat $TMP/flat_dst
+cp -r $TMP/empty $TMP/empty_dst
+find $TMP/flat_dst $TMP/empty_dst | sort
+
+echo -----
+rm -rf $TMP/b{1,2,3,4} $TMP/c{1,2,3,4} $TMP/flat $TMP/empty $TMP/flat_dst $TMP/empty_dst
 
 
 
@@ -58,3 +67,12 @@ $MPREMOTE cp --no-verbose -r $TMP/a/ $TMP/c4/
 
 echo -----
 find $TMP | sort
+
+# Recursive copy of flat (no subdirectories) and empty directories to a
+# destination that doesn't exist.
+echo -----
+mkdir $TMP/flat $TMP/empty
+touch $TMP/flat/f.py
+$MPREMOTE cp --no-verbose -r $TMP/flat $TMP/flat_dst
+$MPREMOTE cp --no-verbose -r $TMP/empty $TMP/empty_dst
+find $TMP/flat_dst $TMP/empty_dst | sort
