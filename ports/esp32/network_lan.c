@@ -130,6 +130,11 @@ static bool mdns_initialised = false;
 #endif
 #endif
 
+#if CONFIG_ETH_USE_SPI_ETHERNET
+// Polling interval (ms) used when no SPI Ethernet interrupt pin is configured.
+#define SPI_ETH_POLL_PERIOD_MS (10)
+#endif
+
 typedef struct _lan_if_obj_t {
     base_if_obj_t base;
     bool initialized;
@@ -424,6 +429,9 @@ static mp_obj_t get_lan(size_t n_args, const mp_obj_t *pos_args, mp_map_t *kw_ar
             spi_host_device_t host = machine_hw_spi_get_host(args[ARG_spi].u_obj);
             eth_ksz8851snl_config_t chip_config = ETH_KSZ8851SNL_DEFAULT_CONFIG(host, &devcfg);
             chip_config.int_gpio_num = self->phy_int_pin;
+            if (chip_config.int_gpio_num < 0) {
+                chip_config.poll_period_ms = SPI_ETH_POLL_PERIOD_MS;
+            }
             mac = esp_eth_mac_new_ksz8851snl(&chip_config, &mac_config);
             self->phy = esp_eth_phy_new_ksz8851snl(&phy_config);
             break;
@@ -434,6 +442,9 @@ static mp_obj_t get_lan(size_t n_args, const mp_obj_t *pos_args, mp_map_t *kw_ar
             spi_host_device_t host = machine_hw_spi_get_host(args[ARG_spi].u_obj);
             eth_dm9051_config_t chip_config = ETH_DM9051_DEFAULT_CONFIG(host, &devcfg);
             chip_config.int_gpio_num = self->phy_int_pin;
+            if (chip_config.int_gpio_num < 0) {
+                chip_config.poll_period_ms = SPI_ETH_POLL_PERIOD_MS;
+            }
             mac = esp_eth_mac_new_dm9051(&chip_config, &mac_config);
             self->phy = esp_eth_phy_new_dm9051(&phy_config);
             break;
@@ -444,6 +455,9 @@ static mp_obj_t get_lan(size_t n_args, const mp_obj_t *pos_args, mp_map_t *kw_ar
             spi_host_device_t host = machine_hw_spi_get_host(args[ARG_spi].u_obj);
             eth_w5500_config_t chip_config = ETH_W5500_DEFAULT_CONFIG(host, &devcfg);
             chip_config.int_gpio_num = self->phy_int_pin;
+            if (chip_config.int_gpio_num < 0) {
+                chip_config.poll_period_ms = SPI_ETH_POLL_PERIOD_MS;
+            }
             mac = esp_eth_mac_new_w5500(&chip_config, &mac_config);
             self->phy = esp_eth_phy_new_w5500(&phy_config);
             break;

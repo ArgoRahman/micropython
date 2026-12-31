@@ -237,8 +237,6 @@ Required keyword arguments for the constructor:
   the SPI Ethernet clock speed is configured at compile time.
 - ``cs`` - :class:`machine.Pin` object (or integer) specifying the CS pin
   connected to the interface.
-- ``int`` - :class:`machine.Pin` object (or integer) specifying the INT pin
-  connected to the interface.
 - ``phy_type`` - Select the SPI Ethernet interface type. Supported devices are
   ``PHY_KSZ8851SNL``, ``PHY_DM9051``, ``PHY_W5500``. These values are all
   constants defined in the ``network`` module.
@@ -249,6 +247,9 @@ All of the above keyword arguments must be present to configure the interface.
 
 Optional keyword arguments for the constructor:
 
+- ``int`` - :class:`machine.Pin` object (or integer) specifying the INT pin
+  connected to the interface. If omitted or ``None``, polling mode is used
+  instead (with a 10 ms polling interval).
 - ``reset`` - :class:`machine.Pin` object (or integer) specifying the SPI Ethernet
   interface reset pin.
 - ``power`` - :class:`machine.Pin` object (or integer) specifying a pin which
