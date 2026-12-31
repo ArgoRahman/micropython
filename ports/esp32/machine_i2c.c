@@ -74,17 +74,30 @@ static void machine_hw_i2c_init(machine_hw_i2c_obj_t *self, bool first_init) {
         .i2c_port = self->port,
         .scl_io_num = self->scl,
         .sda_io_num = self->sda,
-        .clk_source = I2C_CLK_SRC_DEFAULT,
         .glitch_ignore_cnt = 7,
         .flags.enable_internal_pullup = true,
     };
-    ESP_ERROR_CHECK(i2c_new_master_bus(&bus_cfg, &self->bus_handle));
+    #if SOC_LP_I2C_SUPPORTED
+    if (self->port >= SOC_HP_I2C_NUM) {
+        bus_cfg.lp_source_clk = LP_I2C_SCLK_DEFAULT;
+    } else {
+        bus_cfg.clk_source = I2C_CLK_SRC_DEFAULT;
+    }
+    #else
+    bus_cfg.clk_source = I2C_CLK_SRC_DEFAULT;
+    #endif
+    check_esp_err(i2c_new_master_bus(&bus_cfg, &self->bus_handle));
     i2c_device_config_t dev_cfg = {
         .dev_addr_length = I2C_ADDR_BIT_LEN_7,
         .device_address = 0,  // Will be replaced
         .scl_speed_hz = self->freq,
     };
-    ESP_ERROR_CHECK(i2c_master_bus_add_device(self->bus_handle, &dev_cfg, &self->dev_handle));
+    esp_err_t err = i2c_master_bus_add_device(self->bus_handle, &dev_cfg, &self->dev_handle);
+    if (err != ESP_OK) {
+        i2c_del_master_bus(self->bus_handle);
+        self->bus_handle = NULL;
+        check_esp_err(err);
+    }
 }
 
 static uint8_t *create_transfer_buffer(size_t n, mp_machine_i2c_buf_t *bufs, size_t *len_ptr) {
