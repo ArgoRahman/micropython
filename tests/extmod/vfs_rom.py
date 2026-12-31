@@ -328,6 +328,19 @@ class TestStandalone(TestBase):
         fs = vfs.VfsRom(self.romfs)
         self.assertEqual(fs.statvfs(""), (1, 0, 289, 0, 0, 0, 0, 0, 0, 32767))
 
+    def test_read_only_ops(self):
+        fs = vfs.VfsRom(self.romfs)
+        erofs = getattr(errno, "EROFS", 30)
+        for op in (
+            lambda: fs.mkdir("/newdir"),
+            lambda: fs.remove("/test.txt"),
+            lambda: fs.rmdir("/dir"),
+            lambda: fs.rename("/test.txt", "/other.txt"),
+        ):
+            with self.assertRaises(OSError) as ctx:
+                op()
+            self.assertEqual(ctx.exception.errno, erofs)
+
     def test_open(self):
         fs = vfs.VfsRom(self.romfs)
 
@@ -428,6 +441,18 @@ class TestMounted(TestBase):
         self.assertEqual(os.stat("/test_rom/dir"), (IFDIR, 0, 0, 0, 0, 0, 198, 0, 0, 0))
         with self.assertRaises(OSError):
             os.stat("/test_rom/does-not-exist")
+
+    def test_read_only_ops(self):
+        erofs = getattr(errno, "EROFS", 30)
+        for op in (
+            lambda: os.mkdir("/test_rom/newdir"),
+            lambda: os.remove("/test_rom/test.txt"),
+            lambda: os.rmdir("/test_rom/dir"),
+            lambda: os.rename("/test_rom/test.txt", "/test_rom/other.txt"),
+        ):
+            with self.assertRaises(OSError) as ctx:
+                op()
+            self.assertEqual(ctx.exception.errno, erofs)
 
     def test_open(self):
         with open("/test_rom/test.txt") as f:

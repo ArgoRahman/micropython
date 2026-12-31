@@ -437,6 +437,23 @@ static mp_obj_t vfs_rom_statvfs(mp_obj_t self_in, mp_obj_t path_in) {
 }
 static MP_DEFINE_CONST_FUN_OBJ_2(vfs_rom_statvfs_obj, vfs_rom_statvfs);
 
+#if MICROPY_VFS_WRITABLE
+static mp_obj_t vfs_rom_read_only_error_2(mp_obj_t self_in, mp_obj_t path_in) {
+    (void)self_in;
+    (void)path_in;
+    mp_raise_OSError(MP_EROFS);
+}
+static MP_DEFINE_CONST_FUN_OBJ_2(vfs_rom_read_only_error_2_obj, vfs_rom_read_only_error_2);
+
+static mp_obj_t vfs_rom_read_only_error_3(mp_obj_t self_in, mp_obj_t old_path_in, mp_obj_t new_path_in) {
+    (void)self_in;
+    (void)old_path_in;
+    (void)new_path_in;
+    mp_raise_OSError(MP_EROFS);
+}
+static MP_DEFINE_CONST_FUN_OBJ_3(vfs_rom_read_only_error_3_obj, vfs_rom_read_only_error_3);
+#endif // MICROPY_VFS_WRITABLE
+
 static const mp_rom_map_elem_t vfs_rom_locals_dict_table[] = {
     { MP_ROM_QSTR(MP_QSTR_mount), MP_ROM_PTR(&vfs_rom_mount_obj) },
     { MP_ROM_QSTR(MP_QSTR_umount), MP_ROM_PTR(&mp_identity_obj) },
@@ -447,6 +464,12 @@ static const mp_rom_map_elem_t vfs_rom_locals_dict_table[] = {
     { MP_ROM_QSTR(MP_QSTR_ilistdir), MP_ROM_PTR(&vfs_rom_ilistdir_obj) },
     { MP_ROM_QSTR(MP_QSTR_stat), MP_ROM_PTR(&vfs_rom_stat_obj) },
     { MP_ROM_QSTR(MP_QSTR_statvfs), MP_ROM_PTR(&vfs_rom_statvfs_obj) },
+    #if MICROPY_VFS_WRITABLE
+    { MP_ROM_QSTR(MP_QSTR_mkdir), MP_ROM_PTR(&vfs_rom_read_only_error_2_obj) },
+    { MP_ROM_QSTR(MP_QSTR_remove), MP_ROM_PTR(&vfs_rom_read_only_error_2_obj) },
+    { MP_ROM_QSTR(MP_QSTR_rename), MP_ROM_PTR(&vfs_rom_read_only_error_3_obj) },
+    { MP_ROM_QSTR(MP_QSTR_rmdir), MP_ROM_PTR(&vfs_rom_read_only_error_2_obj) },
+    #endif // MICROPY_VFS_WRITABLE
 };
 static MP_DEFINE_CONST_DICT(vfs_rom_locals_dict, vfs_rom_locals_dict_table);
 
